@@ -15,8 +15,10 @@
   <ExtraParams>--restart unless-stopped</ExtraParams>
   <PostArgs></PostArgs>
   <Config Name="Web UI Port" Target="3647" Default="3647" Mode="tcp" Description="Port for the web interface and API" Type="Port" Display="always" Required="true" Mask="false">3647</Config>
-  <Config Name="eBay Username" Target="EBAY_USERNAME" Default="" Mode="" Description="Your eBay login username" Type="Variable" Display="always" Required="true" Mask="false"></Config>
-  <Config Name="eBay Password" Target="EBAY_PASSWORD" Default="" Mode="" Description="Your eBay login password" Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="eBay Site" Target="EBAY_SITE" Default="ebay.co.uk" Mode="" Description="eBay domain: ebay.co.uk or ebay.com" Type="Variable" Display="always" Required="false" Mask="false">ebay.co.uk</Config>
+  <Config Name="eBay Username" Target="EBAY_USERNAME" Default="" Mode="" Description="Your eBay login username (or leave empty if using session cookies)" Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="eBay Password" Target="EBAY_PASSWORD" Default="" Mode="" Description="Your eBay login password (or leave empty if using session cookies)" Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="eBay Session Cookies" Target="EBAY_SESSION_COOKIES" Default="" Mode="" Description="Pre-existing session cookies from browser (e.g. 'shs=...; ds2=...'). If set, skips username/password login." Type="Variable" Display="always" Required="false" Mask="true"></Config>
   <Config Name="Appdata" Target="/appdata" Default="/mnt/user/appdata/brok-snipe" Mode="rw" Description="Persistent storage for snipe data" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/brok-snipe</Config>
   <TailscaleStateDir/>
 </Container>

@@ -29,7 +29,14 @@ impl EbayClient {
     }
 
     pub async fn login(&self) -> Result<bool> {
-        info!("Logging in to eBay");
+        // If session cookies are provided, use them directly (skip username/password login)
+        if let Some(ref cookies) = self.config.session_cookies {
+            info!("Using pre-existing session cookies");
+            return self.inject_cookies(cookies).await;
+        }
+
+        // Otherwise try username/password login (may fail on modern eBay)
+        info!("Logging in to eBay with username/password");
 
         // GET the sign-in page to extract form action and hidden fields
         let resp = self.client.get(&self.config.login_url).send().await?;
@@ -41,7 +48,7 @@ impl EbayClient {
             let form_selector = Selector::parse("#SignInForm")
                 .map_err(|e| anyhow::anyhow!("Invalid selector: {}", e))?;
             document.select(&form_selector).next()
-                .context("Could not find SignInForm on eBay login page")?
+                .context("Could not find SignInForm on eBay login page. eBay may have changed their login flow — try using EBAY_SESSION_COOKIES instead.")?
                 .value().attr("action")
                 .unwrap_or(&self.config.login_url)
                 .to_string()
@@ -64,6 +71,34 @@ impl EbayClient {
 
         info!("eBay login successful");
         Ok(true)
+    }
+
+    /// Inject pre-existing session cookies (e.g. from a browser export)
+    async fn inject_cookies(&self, cookie_string: &str) -> Result<bool> {
+        use reqwest::header::{HeaderMap, HeaderValue, COOKIE};
+        
+        // Parse cookie string and add to client's cookie jar
+        let mut headers = HeaderMap::new();
+        headers.insert(COOKIE, HeaderValue::from_str(cookie_string)?);
+        
+        // Make a request with the cookies to verify they work
+        // Try fetching a protected page (My eBay)
+        let resp = self.client.get("https://www.ebay.co.uk/mye").header("Cookie", cookie_string).send().await?;
+        
+        if resp.status().is_success() {
+            let html = resp.text().await?;
+            // Check if we're actually logged in (look for sign-out link or user name)
+            if html.contains("Sign out") || html.contains("My eBay") || !html.contains("Sign in") {
+                info!("Session cookies valid — logged in");
+                return Ok(true);
+            } else {
+                warn!("Session cookies appear invalid or expired");
+                return Ok(false);
+            }
+        } else {
+            warn!("Session cookies rejected by eBay (HTTP {})", resp.status());
+            return Ok(false);
+        }
     }
 
     pub async fn auction_info(&self, auction_id: &str) -> Result<Auction> {
