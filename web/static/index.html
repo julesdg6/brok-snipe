@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brok-Snipe</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔨 Brok-Snipe</h1>
+            <p class="subtitle">eBay Auction Sniper</p>
+        </header>
+
+        <div id="snipes-list" hx-get="/snipes" hx-trigger="load, every 30s" hx-swap="innerHTML">
+            Loading snipes...
+        </div>
+
+        <button class="fab" onclick="document.getElementById('new-snipe-modal').showModal()">+ New Snipe</button>
+    </div>
+
+    <dialog id="new-snipe-modal">
+        <form hx-post="/api/snipes" hx-target="#snipes-list" hx-swap="innerHTML">
+            <h2>New Snipe</h2>
+            <label>
+                Auction ID
+                <input type="text" name="auction_id" placeholder="eBay Auction ID" required>
+            </label>
+            <label>
+                Bid Amount ($)
+                <input type="number" name="bid" step="0.01" min="0.01" required>
+            </label>
+            <label>
+                Description (optional)
+                <input type="text" name="description" placeholder="Optional description">
+            </label>
+            <div class="form-actions">
+                <button type="button" onclick="document.getElementById('new-snipe-modal').close()">Cancel</button>
+                <button type="submit">Schedule Snipe</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
